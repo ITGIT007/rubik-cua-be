@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="build" content="0851f1baa431">
+<meta name="build" content="466afe8579ae">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#b98350">
 <title>Rubik Từng Bước – Học Giải Khối 3x3</title>
@@ -225,6 +225,9 @@
     'thanh-pho-nho': ['#bfe6ff', '🏙️', '', 60, 66, 60, '🚕', 'drive', 60, 96, 24],
     'theu-mot-net': ['#ffd0d8', '🧵', 'tilt', 48, 72, 46, '🪡', 'chop', 84, 46, 38],
     'tho-moc-nhi': ['#f0d0a0', '🪵', '', 56, 82, 46, '🪚', 'drive', 60, 50, 42],
+    'co-ganh': ['#f3cf9a', '♟️', 'hop', 50, 68, 54, '🏮', 'swing', 90, 40, 30],
+    'do-qua-song': ['#aee0ea', '🛶', 'tilt', 60, 82, 54, '🐐', 'hop', 60, 42, 34],
+    'day-thoc-vao-kho': ['#d9ecae', '🧑‍🌾', 'drive', 42, 66, 46, '🌾', 'tilt', 84, 72, 40],
     'tranh-bo-ruong': ['#d4ecaa', '🌾', 'tilt', 48, 68, 54, '🐲', 'hop', 86, 76, 38],
     'tuan-tra-an-toan': ['#ffe39c', '🦺', '', 52, 72, 52, '🔦', 'swing', 90, 50, 34],
     'vuon-rau': ['#cfeeb0', '🥕', 'hop', 44, 72, 44, '🥬', 'tilt', 82, 74, 42],
@@ -930,7 +933,7 @@ function solve(s0, upto, R, rev, lean) { // lean: bỏ các bước xoay qua xoa
     const L = 'GOBR'.split('').filter(c => !petalOK(s, c)).map(c => { const q = findP(s, 'W' + c), wn = sideN(q).find(n => at(s, q.p, n) === 'W'), on = sideN(q).find(n => n !== wn); const kind = q.p[1] === 0 ? 0 : wn[1] === -1 ? 1 : q.p[1] === 1 ? 2 : 3; return { c, q, wn, on, kind, w: kind * 3 + (q.p[2] < 0 ? 1 : 0) + (kind < 2 && on[1] === 0 ? cost(freeU(on)) : 0) + nz(5) }; }).sort((a, b) => a.w - b.w);
     const { c, q, wn, on, kind } = L[0], foc = 'W' + c;
     if (kind === 0) {
-      if (q.p[2] < 0) { go(`Viên trắng – ${CN[c]} đang ở phía sau. Xoay cả khối để nhìn thấy nó.`, q.p[0] > 0 ? 'y' : "y'", foc); continue; }
+      if (q.p[2] < 0) { go(`Viên trắng – ${CN[c]} đang ở phía sau. Xoay cả khối để nhìn thấy viên này.`, q.p[0] > 0 ? 'y' : "y'", foc); continue; }
       const m = eq3(on, RT) ? 'R' : eq3(on, LF) ? "L'" : q.p[0] > 0 ? "F'" : 'F';
       const f = freeU(on); go('Chỗ sắp đặt đã có cánh hoa rồi. Xoay tầng trên để tới chỗ còn trống.', f, foc);
       const saved = okPiece(s, PIECES.find(e => eq3(e.p, add(DN, on))));
@@ -940,16 +943,16 @@ function solve(s0, upto, R, rev, lean) { // lean: bỏ các bước xoay qua xoa
       go('Chỗ phía trên phải còn trống. Xoay tầng trên một chút nhé.', freeU(RT), foc);
       if (kind === 1) go('Xoay mặt phải hai lần để viên trắng đi từ dưới lên trên.', 'R2', foc, '', { k: 'n2', f: 'R' }); else go('Xoay mặt phải một lần để viên trắng lên tầng giữa.', 'R', foc);
     } else if (kind === 1) {
-      const y = yTo(on, FR); go(`Viên trắng – ${CN[c]} đang ở mặt dưới. Xoay cả khối để đưa nó ra trước.`, y, foc);
+      const y = yTo(on, FR); go(`Viên trắng – ${CN[c]} đang ở mặt dưới. Xoay cả khối để đưa viên này ra trước.`, y, foc);
       go('Chỗ phía trên phải còn trống. Xoay tầng trên một chút nhé.', freeU(FR), foc);
       go('Xoay mặt trước hai lần để viên trắng đi từ dưới lên trên.', 'F2', foc, '', { k: 'n2' });
     } else if (kind === 2) {
       // xoay tầng trên để cánh ngược nằm trên một ô chưa xong ở tầng dưới
       let b = null; for (let k = 0; k < 4; k++) { const t = run(s, qturn('U', k)), p = findP(t, foc).p, n = [p[0], 0, p[2]]; if (okPiece(t, PIECES.find(e => eq3(e.p, add(DN, n))))) continue; const y = yTo(n, FR), w = cost(qturn('U', k)) + cost(y); if (!b || w < b.w) b = { u: qturn('U', k), y, w }; }
-      go(`Viên trắng – ${CN[c]} đang quay ngược, màu trắng nằm ở bên hông. Đưa nó ra phía trước.`, [...b.u, ...b.y], foc);
-      go('Xoay mặt trước một lần để viên này xuống tầng giữa. Lát nữa ta sẽ đưa nó lên đúng chiều.', 'F', foc);
+      go(`Viên trắng – ${CN[c]} đang quay ngược, màu trắng nằm ở bên hông. Đưa viên này ra phía trước.`, [...b.u, ...b.y], foc);
+      go('Xoay mặt trước một lần để viên này xuống tầng giữa. Lát nữa ta sẽ đưa viên này lên đúng chiều.', 'F', foc);
     } else {
-      go(`Viên trắng – ${CN[c]} đang ở tầng dưới. Xoay cả khối để đưa nó ra trước.`, yTo(wn, FR), foc);
+      go(`Viên trắng – ${CN[c]} đang ở tầng dưới. Xoay cả khối để đưa viên này ra trước.`, yTo(wn, FR), foc);
       go('Chỗ phía trên phải còn trống. Xoay tầng trên một chút nhé.', freeU(FR), foc);
       go('Xoay mặt trước một lần để viên trắng lên tầng giữa.', 'F', foc);
     }
@@ -978,13 +981,13 @@ function solve(s0, upto, R, rev, lean) { // lean: bỏ các bước xoay qua xoa
     }
     if (b) {
       const hai = b.two.map(c => CN[c]).join(' và '), ten = b.left ? 'tay trái' : 'tay phải';
-      pend = [{ k: 'home3', two: b.two }]; go(`Viên góc trắng này có màu ${hai}. Nhà của nó nằm giữa tâm ${hai}. Xoay cả khối để thấy nhà.`, b.y, b.cols);
-      go(`Xoay tầng trên để viên góc đứng ngay trên nhà của nó.`, b.u, b.cols, '', { k: 'u', to: `ngay trên nhà của nó, ở phía trước, bên ${b.left ? 'trái' : 'phải'}` });
+      pend = [{ k: 'home3', two: b.two }]; go(`Viên góc trắng này có màu ${hai}. Nhà của viên này nằm giữa tâm ${hai}. Xoay cả khối để thấy nhà.`, b.y, b.cols);
+      go(`Xoay tầng trên để viên góc đứng ngay trên nhà của mình.`, b.u, b.cols, '', { k: 'u', to: `ngay trên nhà của mình, ở phía trước, bên ${b.left ? 'trái' : 'phải'}` });
       for (let i = 0; i < b.n; i++) go(i === 0 ? (b.n === 1 ? `Màu trắng quay sang ${b.left ? 'bên trái' : 'bên phải'}, dùng bốn bước ${ten} một lần là xong.` : `Màu trắng đang quay lên trên. Làm bốn bước ${ten}, lặp lại ${b.n} lần.`) : `Lặp lại bốn bước ${ten}: lần ${i + 1} trên ${b.n}.`, b.T, b.cols, `Bốn bước ${ten}`, i === 0 ? { k: 'side', left: b.left, n: b.n } : null);
     } else {
       const q = bad.slice().sort((a, c) => c.p[2] + c.p[0] * 0.5 - a.p[2] - a.p[0] * 0.5)[0], cols = keyOf(q.fl.map(i => s[i]));
-      if (q.p[2] < 0) go('Có viên góc trắng nằm sai ở tầng dưới. Xoay cả khối để thấy nó.', q.p[0] > 0 ? 'y' : "y'", cols);
-      const p = findP(s, cols).p; go('Viên góc này nằm sai. Làm bốn bước một lần để lấy nó lên tầng trên.', p[0] > 0 ? TRIG_R : TRIG_L, cols, p[0] > 0 ? 'Bốn bước tay phải' : 'Bốn bước tay trái');
+      if (q.p[2] < 0) go('Có viên góc trắng nằm sai ở tầng dưới. Xoay cả khối để thấy viên đó.', q.p[0] > 0 ? 'y' : "y'", cols);
+      const p = findP(s, cols).p; go('Viên góc này nằm sai. Làm bốn bước một lần để lấy viên này lên tầng trên.', p[0] > 0 ? TRIG_R : TRIG_L, cols, p[0] > 0 ? 'Bốn bước tay phải' : 'Bốn bước tay trái');
     }
   }
   /* chặng 4: tầng giữa */
@@ -996,16 +999,16 @@ function solve(s0, upto, R, rev, lean) { // lean: bỏ các bước xoay qua xoa
     if (b) {
       go(`Tìm viên cạnh không có màu vàng: viên ${CN[b.c]} – ${CN[b.top]}. Xoay cả khối để tâm ${CN[b.c]} ở phía trước.`, b.y, b.cols);
       const a = b.right ? ['phải', 'trái', "U", TRIG_R, 'y', TRIG_L] : ['trái', 'phải', "U'", TRIG_L, "y'", TRIG_R];
-      if (lean) go(`Viên cạnh này cần đi sang bên ${a[0]}. Xoay tầng trên để đưa nó sang bên ${a[1]} trước, xa nhà của nó.`, b.far, b.cols);
-      else { go(`Xoay tầng trên cho hai ô ${CN[b.c]} thẳng hàng.`, b.u, b.cols); go(`Ô ở trên màu ${CN[b.top]}, viên này cần đi sang bên ${a[0]}. Đẩy nó ra xa trước đã.`, a[2], b.cols); }
+      if (lean) go(`Viên cạnh này cần đi sang bên ${a[0]}. Xoay tầng trên để đưa viên này sang bên ${a[1]} trước, cách xa nhà.`, b.far, b.cols);
+      else { go(`Xoay tầng trên cho hai ô ${CN[b.c]} thẳng hàng.`, b.u, b.cols); go(`Ô ở trên màu ${CN[b.top]}, viên này cần đi sang bên ${a[0]}. Đẩy viên này ra xa trước đã.`, a[2], b.cols); }
       go(`Làm bốn bước tay ${a[0]}.`, a[3], b.cols, `Bốn bước tay ${a[0]}`);
       go('Xoay cả khối sang mặt bên cạnh.', a[4], b.cols);
       go(`Làm bốn bước tay ${a[1]}. Viên cạnh sẽ vào đúng nhà.`, a[5], b.cols, `Bốn bước tay ${a[1]}`);
     } else {
       const q = bad.slice().sort((a, c) => c.p[2] + c.p[0] * 0.5 - a.p[2] - a.p[0] * 0.5)[0], cols = keyOf(q.fl.map(i => s[i]));
-      if (q.p[2] < 0) go('Có viên cạnh nằm sai ở tầng giữa. Xoay cả khối để thấy nó.', q.p[0] > 0 ? 'y' : "y'", cols);
-      const r = findP(s, cols).p[0] > 0; if (!lean) go('Viên cạnh này nằm sai nhà. Ta đưa nó lên tầng trên trước.', r ? 'U' : "U'", cols);
-      go(`${lean ? 'Viên cạnh này nằm sai nhà. Ta lấy nó lên tầng trên trước. ' : ''}Làm bốn bước tay ${r ? 'phải' : 'trái'}.`, r ? TRIG_R : TRIG_L, cols, `Bốn bước tay ${r ? 'phải' : 'trái'}`); go('Xoay cả khối sang mặt bên cạnh.', r ? 'y' : "y'", cols); go(`Làm bốn bước tay ${r ? 'trái' : 'phải'}. Viên cạnh sẽ lên tầng trên.`, r ? TRIG_L : TRIG_R, cols, `Bốn bước tay ${r ? 'trái' : 'phải'}`);
+      if (q.p[2] < 0) go('Có viên cạnh nằm sai ở tầng giữa. Xoay cả khối để thấy viên đó.', q.p[0] > 0 ? 'y' : "y'", cols);
+      const r = findP(s, cols).p[0] > 0; if (!lean) go('Viên cạnh này nằm sai nhà. Ta đưa viên này lên tầng trên trước.', r ? 'U' : "U'", cols);
+      go(`${lean ? 'Viên cạnh này nằm sai nhà. Ta lấy viên này lên tầng trên trước. ' : ''}Làm bốn bước tay ${r ? 'phải' : 'trái'}.`, r ? TRIG_R : TRIG_L, cols, `Bốn bước tay ${r ? 'phải' : 'trái'}`); go('Xoay cả khối sang mặt bên cạnh.', r ? 'y' : "y'", cols); go(`Làm bốn bước tay ${r ? 'trái' : 'phải'}. Viên cạnh sẽ lên tầng trên.`, r ? TRIG_L : TRIG_R, cols, `Bốn bước tay ${r ? 'trái' : 'phải'}`);
     }
   }
   /* chặng 5: dấu cộng vàng */
@@ -1033,7 +1036,7 @@ function solve(s0, upto, R, rev, lean) { // lean: bỏ các bước xoay qua xoa
   while (max >= 7) {
     const top = CORNERS.filter(q => q.p[1] === 1), good = top.filter(q => placed(s, q)); if (good.length === 4) break;
     if (good.length) { const cols = keyOf(good[0].fl.map(i => s[i])); let b = null; for (let j = 0; j < 4; j++) { const y = qturn('y', j); if (eq3(findP(run(s, y), cols).p, [1, 1, 1])) b = y; }
-      go('Viên góc này đã đúng nhà, dù màu có thể đang xoay lệch. Đưa nó về phía trước, bên phải.', b, cols);
+      go('Viên góc này đã đúng nhà, dù màu có thể đang xoay lệch. Đưa viên này về phía trước, bên phải.', b, cols);
       if (rev && top.every(q => placed(run(s, back(NIK)), q))) go('Giữ viên góc đúng ở phía trước, bên phải. Làm công thức đổi góc theo chiều ngược lại, một lần là xong.', back(NIK), cols, 'Công thức đổi góc, làm ngược'); else go('Giữ viên góc đúng ở phía trước, bên phải. Làm công thức đổi góc.', NIK, cols, 'Công thức đổi góc'); }
     else if (rev && R && R() < 0.5) go('Chưa có góc nào đúng nhà. Làm công thức đổi góc theo chiều ngược lại để có một góc đúng.', back(NIK), '', 'Công thức đổi góc, làm ngược');
     else go('Chưa có góc nào đúng nhà. Làm công thức đổi góc một lần để có một góc đúng.', NIK, '', 'Công thức đổi góc');
@@ -1067,7 +1070,7 @@ function tidy(segs) {
   }
   return L;
 }
-const costOf = segs => segs.reduce((a, g) => a + g.mv.reduce((n, m) => n + ('xyz'.includes(m[0]) ? 1.5 : 1), 0), 0); // xoay cả khối dễ làm bé nhầm nên tính nặng hơn
+const costOf = segs => segs.reduce((a, g) => a + g.mv.reduce((n, m) => n + ('xyz'.includes(m[0]) ? 1.5 : 1), 0), 0); // xoay cả khối dễ làm người chơi nhầm nên tính nặng hơn
 /* lời giải ngắn: cùng cách giải từng chặng, nhưng thử nhiều thứ tự xếp rồi giữ đường ngắn nhất.
    Số ngẫu nhiên cố định theo khối nên mở lại khối dở vẫn ra đúng lời giải cũ. */
 function shortSolve(s0, rev) {
@@ -1159,9 +1162,9 @@ function badPiecesB(u) {
 const NC = {}; for (const c in CN) NC[CN[c]] = c;
 function boText(t, h, hid) {
   const C = '(vàng|cam|xanh lá|trắng|đỏ|xanh dương)', m = (a, b) => CN[curveOf(NC[a], NC[b], h)];
-  if (hid && /nằm sai/.test(t)) return hid === 2 ? 'Viên cạnh cong này trông như đúng chỗ nhưng đang bị lật ngược, nhìn không ra. Đưa nó lên tầng trên để lắp lại.' : 'Có viên cạnh cong ở tầng giữa bị lật ngược, nhìn không ra. Xoay cả khối để tới viên đó.';
-  return t.replace(new RegExp(`^Viên góc trắng này có màu ${C} và ${C}\\. Nhà của nó`), (_, a, b) => `Viên góc trắng này có phần cong màu ${m(a, b)}. Nhà của nó`)
-    .replace(new RegExp(`^Tìm viên cạnh không có màu vàng: viên ${C} – ${C}\\.`), (_, a, b) => `Tìm viên cạnh cong màu ${m(a, b)}. Nhà của nó nằm giữa tâm ${a} và tâm ${b}.`)
+  if (hid && /nằm sai/.test(t)) return hid === 2 ? 'Viên cạnh cong này trông như đúng chỗ nhưng đang bị lật ngược, nhìn không ra. Đưa viên này lên tầng trên để lắp lại.' : 'Có viên cạnh cong ở tầng giữa bị lật ngược, nhìn không ra. Xoay cả khối để tới viên đó.';
+  return t.replace(new RegExp(`^Viên góc trắng này có màu ${C} và ${C}\\. Nhà của viên này`), (_, a, b) => `Viên góc trắng này có phần cong màu ${m(a, b)}. Nhà của viên này`)
+    .replace(new RegExp(`^Tìm viên cạnh không có màu vàng: viên ${C} – ${C}\\.`), (_, a, b) => `Tìm viên cạnh cong màu ${m(a, b)}. Nhà của viên này nằm giữa tâm ${a} và tâm ${b}.`)
     .replace(new RegExp(`^Xoay tầng trên cho hai ô ${C} thẳng hàng\\.`), (_, a) => `Xoay tầng trên cho viên cạnh cong này nằm ngay trên tâm ${a}.`)
     .replace(new RegExp(`^Ô ở trên màu ${C}, viên này`), (_, a) => `Tâm ${a} ở bên cạnh, nên viên này`);
 }
@@ -1184,13 +1187,13 @@ const LEVELS = [
   { c: 1, n: 'Từ hoa thành dấu cộng', d: 'Đưa từng cánh hoa xuống dưới, khớp với tâm bên hông.', k: 2, s: [4, 10] },
   { c: 1, n: 'Tự làm hoa trắng', d: 'Đưa 4 cạnh trắng lên quanh tâm vàng.', k: 1, s: [1, 0], self: 1 },
   { c: 1, n: 'Tự làm dấu cộng trắng', d: 'Cho cánh hoa khớp tâm bên hông rồi xoay mặt đó hai lần.', k: 2, s: [3, 7], self: 1 },
-  { c: 2, n: 'Góc bằng tay phải', d: 'Đưa góc lên ngay trên nhà của nó, rồi làm bốn bước.', k: 3, s: [8, 12] },
+  { c: 2, n: 'Góc bằng tay phải', d: 'Đưa góc lên ngay trên nhà của mình, rồi làm bốn bước.', k: 3, s: [8, 12] },
   { c: 2, n: 'Góc bằng tay trái', d: 'Màu trắng quay sang trái thì dùng tay trái.', k: 3, s: [11, 33] },
   { c: 2, n: 'Góc có trắng ở trên', d: 'Lặp lại bốn bước cho tới khi góc vào đúng.', k: 3, s: [18, 25] },
   { c: 2, n: 'Tự xếp góc trắng', d: 'Xếp các góc còn lại để xong tầng dưới cùng.', k: 3, s: [5, 22], self: 1 },
   { c: 3, n: 'Cạnh sang phải', d: 'Đẩy viên cạnh ra xa, tay phải, xoay khối, tay trái.', k: 4, s: [7, 45] },
   { c: 3, n: 'Cạnh sang trái', d: 'Giống bài trước nhưng đổi bên.', k: 4, s: [15, 42] },
-  { c: 3, n: 'Viên cạnh bị kẹt', d: 'Viên cạnh nằm sai nhà thì đưa nó lên trước.', k: 4, s: [14, 43] },
+  { c: 3, n: 'Viên cạnh bị kẹt', d: 'Viên cạnh nằm sai nhà thì đưa lên trên trước.', k: 4, s: [14, 43] },
   { c: 3, n: 'Tự xếp tầng giữa', d: 'Tìm viên cạnh không có màu vàng ở tầng trên.', k: 4, s: [6, 30], self: 1 },
   { c: 4, n: 'Từ vạch thành dấu cộng', d: 'Công thức: mặt trước, bốn bước tay phải, trả mặt trước.', k: 5, s: [21, 44] },
   { c: 4, n: 'Từ góc vuông thành dấu cộng', d: 'Làm công thức hai lần.', k: 5, s: [9, 49] },
@@ -1264,18 +1267,18 @@ function mkAsk(g, q) {
   const s = cube, e = findP(s, g.foc), hid = sideN(e).some(n => !eq3(n, UP) && !eq3(n, FR) && !eq3(n, RT)), look = hid ? ' Kéo bên ngoài khối để nhìn phía khuất nhé.' : ''; let t, o, tip;
   if (q.k === 'home2') { tip = 'Nhìn ô nằm bên hông cánh hoa, sát ô trắng. Màu đó trùng với tâm nào?'; t = 'Cánh hoa viền hồng cần tới đứng trên tâm màu nào?' + look; o = [q.c, ...shuf([...'GOBR'].filter(c => c !== q.c)).slice(0, 2)].map((c, i) => ({ t: 'Tâm ' + CN[c], cols: [c], ok: !i, why: tip })); }
   else if (q.k === 'home3') { const k = keyOf(q.two); tip = 'Nhìn hai ô còn lại của viên góc, không tính ô trắng. Nhà nằm giữa hai tâm có đúng hai màu đó.'; t = 'Nhà của viên góc viền hồng nằm giữa hai tâm nào?' + look; o = [SIDEP.find(p => keyOf(p) === k), ...shuf(SIDEP.filter(p => keyOf(p) !== k)).slice(0, 2)].map((p, i) => ({ t: `${CN[p[0]]} và ${CN[p[1]]}`, cols: [...p], ok: !i, why: tip })); }
-  else if (q.k === 'u') { const ng = g.st === 2 ? 'cánh hoa' : 'viên góc', end = run(s, g.mv); tip = `Tìm ${ng} đang ở đâu, rồi đếm xem nó cần đi mấy góc và đi về phía nào.`; t = `Xoay tầng trên thế nào để ${ng} tới ${q.to}?` + look; o = [['U'], ["U'"], ['U', 'U']].map(m => ({ t: m.length > 1 ? 'Hai lần' : m[0] === 'U' ? 'Sang trái' : 'Sang phải', m, ok: run(s, m) === end, why: `Chưa tới nơi rồi. ${tip}` })); }
+  else if (q.k === 'u') { const ng = g.st === 2 ? 'cánh hoa' : 'viên góc', end = run(s, g.mv); tip = `Tìm ${ng} đang ở đâu, rồi đếm xem cần đi mấy góc và đi về phía nào.`; t = `Xoay tầng trên thế nào để ${ng} tới ${q.to}?` + look; o = [['U'], ["U'"], ['U', 'U']].map(m => ({ t: m.length > 1 ? 'Hai lần' : m[0] === 'U' ? 'Sang trái' : 'Sang phải', m, ok: run(s, m) === end, why: `Chưa tới nơi rồi. ${tip}` })); }
   else if (q.k === 'up') { const m = g.mv[0], alt = { R: "F'", "F'": 'R', "L'": 'F', F: "L'" }[m]; tip = 'Tưởng tượng từng lớp xoay lên: lớp nào đưa ô trắng quay lên trời?'; t = 'Xoay lớp nào để ô trắng của viên viền hồng nằm ngửa cạnh tâm vàng?'; o = [m, inv(m), alt].map((x, i) => { const u = run(s, [x]), p = findP(u, g.foc); return { t: MT[x].replace(/ [↻↺]/, ''), m: [x], ok: !i, why: p.p[1] === 1 ? 'Viên đã lên trên, nhưng ô trắng lại quay ra bên hông.' : 'Như vậy viên trắng đi xuống dưới mất rồi.' }; }); }
-  else if (q.k === 'n2') { tip = 'Mỗi lần xoay, viên đi được một phần tư vòng: dưới, bên cạnh, trên, bên cạnh.'; t = `Viên trắng đang ở mặt dưới. Xoay mặt ${q.f ? 'phải' : 'trước'} mấy lần thì nó lên trên cùng?`; o = [1, 2, 3].map(n => ({ t: n + ' lần', m: Array(n).fill(q.f || 'F'), ok: n === 2, why: 'Viên trắng mới tới bên cạnh, chưa ở trên cùng.' })); }
-  else { const P = [q.left ? ['Bên trái', LF] : ['Bên phải', RT], ['Lên trên', UP], ['Phía trước', FR]], wn = sideN(e).find(n => at(s, e.p, n) === 'W'); tip = 'Viên góc có ba ô. Tìm ô trắng rồi xem nó nằm ở mặt nào.'; t = 'Ô trắng của viên góc đang quay về phía nào?' + look; o = P.map(p => ({ t: p[0], ok: eq3(p[1], wn), why: tip })); }
+  else if (q.k === 'n2') { tip = 'Mỗi lần xoay, viên đi được một phần tư vòng: dưới, bên cạnh, trên, bên cạnh.'; t = `Viên trắng đang ở mặt dưới. Xoay mặt ${q.f ? 'phải' : 'trước'} mấy lần thì viên này lên trên cùng?`; o = [1, 2, 3].map(n => ({ t: n + ' lần', m: Array(n).fill(q.f || 'F'), ok: n === 2, why: 'Viên trắng mới tới bên cạnh, chưa ở trên cùng.' })); }
+  else { const P = [q.left ? ['Bên trái', LF] : ['Bên phải', RT], ['Lên trên', UP], ['Phía trước', FR]], wn = sideN(e).find(n => at(s, e.p, n) === 'W'); tip = 'Viên góc có ba ô. Tìm ô trắng rồi xem ô đó nằm ở mặt nào.'; t = 'Ô trắng của viên góc đang quay về phía nào?' + look; o = P.map(p => ({ t: p[0], ok: eq3(p[1], wn), why: tip })); }
   if (q.k !== 'n2' && q.k !== 'u') o = shuf(o); return { q, t, tip, o, miss: 0 };
 }
 function answer(o) {
   if (demoing() || o.off) return; const A = asking(); if (!A) return; const g = cur();
   if (o.ok) {
     askN++; if (!A.miss) askOK++; streak[A.q.k] = A.miss ? 0 : (streak[A.q.k] || 0) + 1; g.qi++; sfx.good(); const q = A.q;
-    if (asking()) say('Đúng rồi!', 1.1); else say(q.k === 'home2' ? `Đúng rồi! Ô bên hông màu ${CN[q.c]}, nên nó về tâm ${CN[q.c]}.` : q.k === 'home3' ? 'Đúng rồi! Giờ xoay cả khối để thấy nhà của nó.' : q.k === 'side' ? (q.n > 1 ? `Đúng rồi! Trắng ở trên thì làm bốn bước tay ${q.left ? 'trái' : 'phải'}, lặp lại ${q.n} lần.` : `Đúng rồi! Trắng ở bên ${q.left ? 'trái' : 'phải'} thì dùng tay ${q.left ? 'trái' : 'phải'} một lần.`) : 'Đúng rồi! Giờ tự xoay nhé.', 3.6);
-    if (q.k === 'home3' && g.mv[0][0] !== 'y') say(asking() ? 'Đúng rồi!' : 'Đúng rồi! Nhà của nó ở ngay đây.', 1.6);
+    if (asking()) say('Đúng rồi!', 1.1); else say(q.k === 'home2' ? `Đúng rồi! Ô bên hông màu ${CN[q.c]}, nên viên này về tâm ${CN[q.c]}.` : q.k === 'home3' ? 'Đúng rồi! Giờ xoay cả khối để thấy nhà của viên này.' : q.k === 'side' ? (q.n > 1 ? `Đúng rồi! Trắng ở trên thì làm bốn bước tay ${q.left ? 'trái' : 'phải'}, lặp lại ${q.n} lần.` : `Đúng rồi! Trắng ở bên ${q.left ? 'trái' : 'phải'} thì dùng tay ${q.left ? 'trái' : 'phải'} một lần.`) : 'Đúng rồi! Giờ tự xoay nhé.', 3.6);
+    if (q.k === 'home3' && g.mv[0][0] !== 'y') say(asking() ? 'Đúng rồi!' : 'Đúng rồi! Nhà của viên này ở ngay đây.', 1.6);
   } else { if (!A.miss) noteMiss(g.st + '|x'); A.miss++; o.off = 1; sfx.no(); if (o.m) { demoQ = [...o.m, 0, ...o.m.slice().reverse().map(inv)]; say('Xoay thử theo lựa chọn này nhé…', 9); A.why = o.why; } else say(o.why, 5.5); }
 }
 function demoStep(dt) {
@@ -1325,7 +1328,7 @@ function joy(text) { joyT = 2; let m = $('rbJoy'); if (!m) { m = document.create
 /* ================= xoay ================= */
 const lay3 = n => n[0] + (n[1] || '');
 const isAll = m => !!m && 'xyz'.includes(m[0]);
-/* bước đang chờ mà bé làm khác loại (cần một lớp lại xoay cả khối, hoặc ngược lại): không tính là sai, chỉ nhắc */
+/* bước đang chờ mà người chơi làm khác loại (cần một lớp lại xoay cả khối, hoặc ngược lại): không tính là sai, chỉ nhắc */
 let shake = 0, mixMsg = '';
 const mixUp = all => { const e = guided() && !won && !asking() ? expect() : null; return e && isAll(e) !== all ? e : null; };
 function tellMix(e) { shake = 0.5; sfx.no(); say(isAll(e) ? 'Bước này xoay CẢ KHỐI: cả khối cùng quay, không lớp nào tách ra. Kéo ngang trên khối, hoặc bấm nút xanh.' : `Bước này chỉ xoay MỘT LỚP, là lớp đang tách ra: ${MT[e].replace(/ [↻↺]/, '').toLowerCase()}. Phần còn lại đứng yên.`, 5); mixMsg = msg; }
@@ -1555,7 +1558,7 @@ function pathText(L) {
   return o.map((q, i) => i ? q[0].toLowerCase() + q.slice(1) : q).join(', rồi ') + '.';
 }
 function goFace(to) { if (to === PT.f || to < 0) return; PT.cur = null; PT.free = false; msg = ''; PT.tr = { fr: PT.f, to, mv: facePath(FORD[PT.f], FORD[to]), t: 0 }; layout(); }
-/* ô đang chờ tô trên mặt trước: ô bé vừa chạm, không thì ô sai, không thì ô trống đầu tiên */
+/* ô đang chờ tô trên mặt trước: ô người chơi vừa chạm, không thì ô sai, không thì ô trống đầu tiên */
 function curCell() {
   if (!PT || PT.conf || PT.tr) return -1; const f = FORD[PT.f]; if (PT.cur != null && Math.floor(PT.cur / 9) === f) return PT.cur;
   if (PT.err && PT.err.fl.length) { const L = PT.err.fl.filter(k => Math.floor(k / 9) === f && k % 9 !== 4); return L.includes(PT.last) ? PT.last : L.length ? L[0] : -1; }
@@ -1676,7 +1679,7 @@ function up() {
   if (drag) { const d = drag; drag = null; if (d.pit) return; let k = Math.round(d.a / 90); if (!k && Math.abs(d.a) > 28) k = Math.sign(d.a); if (d.lay.length === 3 && asking()) k = 0; if (k && d.lay.length === 3) { const e = mixUp(true); if (e) { k = 0; tellMix(e); } } const nm = NAMEQ[d.ax + '|' + d.lay + '|' + (Math.sign(k) || 1)]; anim = { ax: d.ax, lay: d.lay, a0: d.a, a1: k * 90, t: 0, d: k ? 0.13 : 0.3, names: k ? Array(Math.abs(k)).fill(nm) : [] }; return; }
   if (p && p.i >= 0 && mode === 'lv' && L0().tap) tapPiece(p.i);
 }
-/* nhịp bốn bước: lần đầu gặp công thức, bốn ô sáng lần lượt kèm bốn nốt nhạc để bé thuộc theo nhịp */
+/* nhịp bốn bước: lần đầu gặp công thức, bốn ô sáng lần lượt kèm bốn nốt nhạc để người chơi thuộc theo nhịp */
 const isFour = g => !!g && /^Bốn bước/.test(g.name || ''), beat = { on: false, i: 0, t: 0, key: '' };
 function beatStep(dt) {
   const g = cur(), can = guided() && isFour(g) && !prog.ky && !won && !wrong.length && !plan.j && !runOn && !drag && !asking(); if (!can) { beat.on = false; return; }
@@ -1836,7 +1839,7 @@ function drawFace(c, er) {
   if (cur >= 0) { const i = cur % 9, a = x + i % 3 * u, b = y + Math.floor(i / 3) * u; for (const [w, q] of [[u * 0.12, '#17223b'], [u * 0.07, css(mixC([255, 47, 179], [255, 200, 238], pu))]]) { c.lineWidth = w; c.strokeStyle = q; roundRect(c, a + u * 0.03, b + u * 0.03, u * 0.94, u * 0.94, u * 0.14); c.stroke(); } }
   c.restore();
 }
-/* chuyển mặt: khối quay mẫu trên bàn xoay, lặp lại cho tới khi bé bấm "Rồi" */
+/* chuyển mặt: khối quay mẫu trên bàn xoay, lặp lại cho tới khi người chơi bấm "Rồi" */
 function drawTurn(c) {
   const T = PT.tr, a = G.area, s = Math.min(a.w / 5.9, a.h / 5.3, 105), cx = a.x + a.w / 2, cy = a.y + a.h / 2 - s * 0.25, one = 1.7, tot = T.mv.length * one + 1.8, t = T.mv.length ? T.t % tot : 0, i = T.mv.length ? Math.min(T.mv.length, Math.floor(t / one)) : 0;
   let R = [1, 0, 0, 0]; const rq = (m, k) => { const [ax, , q] = MV[m], v = [0, 0, 0]; v[ax] = 1; return qax(...v, q * Math.PI / 2 * k); };
@@ -1898,7 +1901,7 @@ function menu() {
     ${sess0() || weak().length ? `<div class="mrow">${sess0() ? '<button class="btn" data-act="resume2">⏯ Giải tiếp khối dở</button>' : ''}${weak().length ? '<button class="btn" data-act="on">🎯 Ôn chỗ hay sai</button>' : ''}</div>` : ''}
     <div class="mrow m3"><button class="btn ghost" data-act="bong"><i>🧩</i>Từng bước</button><button class="btn ghost" data-act="paint"><i>🎨</i>Khối thật</button><button class="btn ghost" data-act="free"><i>🎲</i>Chơi tự do</button></div>
     ${apfRow(HOME)}
-    <ul class="how"><li><b>Màu cam là xoay một lớp</b>: lớp đó tách ra và nhích theo chiều cần xoay. <b>Màu xanh là xoay cả khối</b>: có bàn xoay ở dưới, cả khối cùng quay. Nhầm hai loại này thì game chỉ nhắc, không tính là sai.</li><li><b>Xoay sai một bước</b> thì game chiếu chậm bước vừa làm cạnh bước cần làm. Muốn xem nữa thì bấm 🔁 Xem lại.</li><li><b>Chấm hồng</b> chỉ đường viên đang xếp về chỗ của nó. <b>Hình Đích</b> cho biết xong chặng này khối trông ra sao. Muốn nút ghi ký hiệu R, U' như trong sách thì bấm ☰ rồi đổi.</li><li><b>Kéo trên khối</b> để xoay một lớp, <b>kéo bên ngoài</b> để xoay cả khối. Bấm các nút có mũi tên cũng được.</li><li>Học lần lượt 8 chương. Bài nào có chữ “Tự” là bài tự làm, quên thì bấm 💡.</li><li><b>Giải từng bước</b>: máy xáo một khối mới rồi chỉ từng bước cho tới khi xong.</li><li><b>Khối thật</b>: tô màu theo khối Rubik thật ở nhà. Tô được một số ô thì máy tự điền các ô đã chắc chắn (có dấu ✨), ô có chấm màu là gợi ý các màu có thể. Sau đó vừa nhìn màn hình vừa xoay khối trên tay. Bấm ⏩ Tự chạy thì mỗi bước tự chạy sau 3 giây (đổi được); chạm vào khối để dừng rồi bấm Lùi để xem lại các bước trước. Lỡ xoay sai thì bấm 🧭 Bị lạc, tô một hai mặt là tìm ra chỗ đang xoay.</li><li><b>Chỉ từng bước</b>: mũi tên hiện ngay, cứ xoay theo. <b>Hỏi trước</b>: ở ba chặng đầu, có câu hỏi để tự nghĩ rồi mới hiện mũi tên. Trả lời đúng ngay ba lần liền thì thôi hỏi loại câu đó.</li><li><b>Tô khối thật</b>: mặt đang tô hiện to như khi nhìn thẳng. Ô viền hồng màu gì thì <b>bấm màu đó</b>, game tự sang ô kế. Bấm nhầm thì chạm lại ô đó rồi bấm màu đúng. Xong một mặt, game chỉ cách xoay cả khối sang mặt tiếp theo.</li><li><b>Ôn chỗ hay sai</b>: game nhớ bước nào hay nhầm. Khi có chỗ sai từ hai lần, nút 🎯 sẽ hiện ra để luyện lại đúng chỗ đó.</li><li>Luôn cầm khối cho tâm vàng ở trên, tâm trắng ở dưới.</li></ul>`);
+    <ul class="how"><li><b>Màu cam là xoay một lớp</b>: lớp đó tách ra và nhích theo chiều cần xoay. <b>Màu xanh là xoay cả khối</b>: có bàn xoay ở dưới, cả khối cùng quay. Nhầm hai loại này thì game chỉ nhắc, không tính là sai.</li><li><b>Xoay sai một bước</b> thì game chiếu chậm bước vừa làm cạnh bước cần làm. Muốn xem nữa thì bấm 🔁 Xem lại.</li><li><b>Chấm hồng</b> chỉ đường viên đang xếp về đúng chỗ. <b>Hình Đích</b> cho biết xong chặng này khối trông ra sao. Muốn nút ghi ký hiệu R, U' như trong sách thì bấm ☰ rồi đổi.</li><li><b>Kéo trên khối</b> để xoay một lớp, <b>kéo bên ngoài</b> để xoay cả khối. Bấm các nút có mũi tên cũng được.</li><li>Học lần lượt 8 chương. Bài nào có chữ “Tự” là bài tự làm, quên thì bấm 💡.</li><li><b>Giải từng bước</b>: máy xáo một khối mới rồi chỉ từng bước cho tới khi xong.</li><li><b>Khối thật</b>: tô màu theo khối Rubik thật ở nhà. Tô được một số ô thì máy tự điền các ô đã chắc chắn (có dấu ✨), ô có chấm màu là gợi ý các màu có thể. Sau đó vừa nhìn màn hình vừa xoay khối trên tay. Bấm ⏩ Tự chạy thì mỗi bước tự chạy sau 3 giây (đổi được); chạm vào khối để dừng rồi bấm Lùi để xem lại các bước trước. Lỡ xoay sai thì bấm 🧭 Bị lạc, tô một hai mặt là tìm ra chỗ đang xoay.</li><li><b>Chỉ từng bước</b>: mũi tên hiện ngay, cứ xoay theo. <b>Hỏi trước</b>: ở ba chặng đầu, có câu hỏi để tự nghĩ rồi mới hiện mũi tên. Trả lời đúng ngay ba lần liền thì thôi hỏi loại câu đó.</li><li><b>Tô khối thật</b>: mặt đang tô hiện to như khi nhìn thẳng. Ô viền hồng màu gì thì <b>bấm màu đó</b>, game tự sang ô kế. Bấm nhầm thì chạm lại ô đó rồi bấm màu đúng. Xong một mặt, game chỉ cách xoay cả khối sang mặt tiếp theo.</li><li><b>Ôn chỗ hay sai</b>: game nhớ bước nào hay nhầm. Khi có chỗ sai từ hai lần, nút 🎯 sẽ hiện ra để luyện lại đúng chỗ đó.</li><li>Luôn cầm khối cho tâm vàng ở trên, tâm trắng ở dưới.</li></ul>`);
 }
 /* ---------- nhạc nền "Sáng sớm ở quê": đàn dây gảy thong thả, gió nhẹ, chim hót xa ---------- */
 const QUE = (() => {
